@@ -1,0 +1,8 @@
+{
+  "name": "FolioCraft",
+  "description": "Turn any PDF or text resume into a creative, interactive portfolio website and host it free with zero login required.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
