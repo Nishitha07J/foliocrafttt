@@ -531,7 +531,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="border-t border-slate-200 bg-[#F8F9FA] py-8">
         <div className="mx-auto max-w-6xl px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
           <span className="font-editorial text-sm font-medium text-slate-900">FolioCraft</span>
-          <span>Free resume-to-portfolio studio · Zero login required</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Built by Nishitha</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="mailto:nishithajadagala007@gmail.com"
+              className="font-medium text-slate-800 hover:text-blue-600 hover:underline underline-offset-2"
+            >
+              Contact me
+            </a>
+          </div>
         </div>
       </footer>
     </div>
