@@ -3,7 +3,9 @@ import { motion } from 'motion/react';
 import {
   ArrowUpRight,
   ChevronDown,
+  Code2,
   Command,
+  ExternalLink,
   Mail,
   MapPin,
   Moon,
@@ -11,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { TemplateProps } from './AtelierEditorial';
-import { matchesSkill } from './AtelierEditorial';
+import { isGitHubUrl, matchesSkill } from './AtelierEditorial';
 import { sanitizeUrl } from '../../types/portfolio';
 
 function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
@@ -242,6 +244,8 @@ export const BentoStudio: React.FC<TemplateProps> = ({
                     ? 'md:col-span-5'
                     : 'md:col-span-6';
                   const coverSrc = sanitizeUrl(project.coverImage);
+                  const liveUrl = sanitizeUrl(project.liveUrl);
+                  const repoUrl = sanitizeUrl(project.repoUrl);
 
                   return (
                     <motion.article
@@ -283,17 +287,64 @@ export const BentoStudio: React.FC<TemplateProps> = ({
                         </p>
                       </div>
 
-                      {project.techStack.length > 0 && (
+                      {(project.techStack.length > 0 || liveUrl || repoUrl) && (
                         <div
-                          className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-xs pt-4"
-                          style={{ borderTop: `1px solid ${tokens.border}`, color: tokens.muted }}
+                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-4"
+                          style={{ borderTop: `1px solid ${tokens.border}` }}
                         >
-                          {project.techStack.map((tech, tIdx) => (
-                            <React.Fragment key={tech}>
-                              {tIdx > 0 && <span aria-hidden="true">·</span>}
-                              <span>{tech}</span>
-                            </React.Fragment>
-                          ))}
+                          {project.techStack.length > 0 ? (
+                            <div
+                              className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-xs"
+                              style={{ color: tokens.muted }}
+                            >
+                              {project.techStack.map((tech, tIdx) => (
+                                <React.Fragment key={tech}>
+                                  {tIdx > 0 && <span aria-hidden="true">·</span>}
+                                  <span>{tech}</span>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          ) : (
+                            <span />
+                          )}
+
+                          {(liveUrl || repoUrl) && (
+                            <div className="flex items-center gap-2">
+                              {liveUrl && (
+                                <a
+                                  href={liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-85 whitespace-nowrap shrink-0"
+                                  style={{
+                                    backgroundColor: tokens.accent,
+                                    color: tokens.accentText,
+                                  }}
+                                >
+                                  <ExternalLink className="h-3 w-3" />
+                                  Live
+                                </a>
+                              )}
+                              {repoUrl && (
+                                <a
+                                  href={repoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-85 whitespace-nowrap shrink-0"
+                                  style={{
+                                    backgroundColor: tokens.surfaceMuted,
+                                    color: tokens.text,
+                                    border: `1px solid ${tokens.border}`,
+                                  }}
+                                >
+                                  <Code2 className="h-3 w-3" />
+                                  {isGitHubUrl(repoUrl) ? 'GitHub' : 'Code'}
+                                </a>
+                              )}
+                            </div>
+                          )}
                         </div>
                       )}
                     </motion.article>

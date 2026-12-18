@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Command, Copy, Mail, MapPin, X } from 'lucide-react';
+import { ArrowUpRight, Code2, Command, Copy, ExternalLink, Mail, MapPin, X } from 'lucide-react';
 import type { PaletteConfig, ResumeData } from '../../types/portfolio';
 import { sanitizeUrl } from '../../types/portfolio';
+
+export function isGitHubUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === 'github.com' || host.endsWith('.github.com');
+  } catch {
+    return false;
+  }
+}
 
 export interface TemplateProps {
   resume: ResumeData;
@@ -263,6 +272,8 @@ export const AtelierEditorial: React.FC<TemplateProps> = ({
                   <div className="flex flex-col divide-y" style={{ borderColor: tokens.border }}>
                     {filteredProjects.map((project, idx) => {
                       const coverSrc = sanitizeUrl(project.coverImage);
+                      const liveUrl = sanitizeUrl(project.liveUrl);
+                      const repoUrl = sanitizeUrl(project.repoUrl);
                       return (
                         <motion.article
                           key={project.id}
@@ -313,17 +324,54 @@ export const AtelierEditorial: React.FC<TemplateProps> = ({
                             {project.tagline || project.description}
                           </p>
 
-                          {project.techStack.length > 0 && (
-                            <div
-                              className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-xs"
-                              style={{ color: tokens.muted }}
-                            >
-                              {project.techStack.map((tech, tIdx) => (
-                                <React.Fragment key={tech}>
-                                  {tIdx > 0 && <span aria-hidden="true">·</span>}
-                                  <span>{tech}</span>
-                                </React.Fragment>
-                              ))}
+                          {(project.techStack.length > 0 || liveUrl || repoUrl) && (
+                            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                              {project.techStack.length > 0 ? (
+                                <div
+                                  className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-xs"
+                                  style={{ color: tokens.muted }}
+                                >
+                                  {project.techStack.map((tech, tIdx) => (
+                                    <React.Fragment key={tech}>
+                                      {tIdx > 0 && <span aria-hidden="true">·</span>}
+                                      <span>{tech}</span>
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span />
+                              )}
+
+                              {(liveUrl || repoUrl) && (
+                                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                                  {liveUrl && (
+                                    <a
+                                      href={liveUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-1 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                                      style={{ color: tokens.accent }}
+                                    >
+                                      <ExternalLink className="h-3.5 w-3.5" />
+                                      Live Demo
+                                    </a>
+                                  )}
+                                  {repoUrl && (
+                                    <a
+                                      href={repoUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-1 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                                      style={{ color: tokens.text }}
+                                    >
+                                      <Code2 className="h-3.5 w-3.5" />
+                                      {isGitHubUrl(repoUrl) ? 'GitHub' : 'Source Code'}
+                                    </a>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           )}
                         </motion.article>

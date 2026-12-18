@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ResumeData, TemplateId } from '../types/portfolio';
 import { SAMPLE_RESUME } from '../types/portfolio';
+import { ProjectLinksModal } from './ProjectLinksModal';
 
 interface LandingPageProps {
   onParsedResume: (resume: ResumeData, templateId?: TemplateId) => void;
@@ -38,7 +39,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [isParsing, setIsParsing] = useState(false);
   const [parseStepIdx, setParseStepIdx] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [pendingResume, setPendingResume] = useState<ResumeData | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const finishParsing = (parsed: ResumeData) => {
+    if (parsed.projects && parsed.projects.length > 0) {
+      setPendingResume(parsed);
+    } else {
+      onParsedResume(parsed);
+    }
+  };
 
   const runParseSteps = () => {
     setParseStepIdx(0);
@@ -89,7 +99,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       if (!res.ok) {
         throw new Error(String(data.error || 'Could not parse your PDF resume.'));
       }
-      onParsedResume(data.resume as ResumeData);
+      finishParsing(data.resume as ResumeData);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Something went wrong while parsing.');
     } finally {
@@ -117,7 +127,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       if (!res.ok) {
         throw new Error(String(data.error || 'Could not parse your resume text.'));
       }
-      onParsedResume(data.resume as ResumeData);
+      finishParsing(data.resume as ResumeData);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Something went wrong while parsing.');
     } finally {
@@ -543,6 +553,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </footer>
+
+      <ProjectLinksModal
+        open={pendingResume !== null}
+        resume={pendingResume}
+        onSkip={() => {
+          if (pendingResume) {
+            const original = pendingResume;
+            setPendingResume(null);
+            onParsedResume(original);
+          }
+        }}
+        onSave={(updatedResume) => {
+          setPendingResume(null);
+          onParsedResume(updatedResume);
+        }}
+      />
     </div>
   );
 };

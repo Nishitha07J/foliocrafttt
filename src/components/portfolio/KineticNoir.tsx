@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Command, Mail, MapPin, X } from 'lucide-react';
+import { ArrowUpRight, Code2, Command, ExternalLink, Mail, MapPin, X } from 'lucide-react';
 import type { TemplateProps } from './AtelierEditorial';
-import { matchesSkill } from './AtelierEditorial';
+import { isGitHubUrl, matchesSkill } from './AtelierEditorial';
 import { sanitizeUrl } from '../../types/portfolio';
 
 export const KineticNoir: React.FC<TemplateProps> = ({
@@ -271,6 +271,8 @@ export const KineticNoir: React.FC<TemplateProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredProjects.map((project, idx) => {
                   const coverSrc = sanitizeUrl(project.coverImage);
+                  const liveUrl = sanitizeUrl(project.liveUrl);
+                  const repoUrl = sanitizeUrl(project.repoUrl);
                   return (
                     <motion.article
                       key={project.id}
@@ -320,17 +322,57 @@ export const KineticNoir: React.FC<TemplateProps> = ({
                         </p>
                       </div>
 
-                      {project.techStack.length > 0 && (
+                      {(project.techStack.length > 0 || liveUrl || repoUrl) && (
                         <div
-                          className="pt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-xs"
-                          style={{ borderTop: `1px solid ${tokens.border}`, color: tokens.muted }}
+                          className="pt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5"
+                          style={{ borderTop: `1px solid ${tokens.border}` }}
                         >
-                          {project.techStack.map((tech, tIdx) => (
-                            <React.Fragment key={tech}>
-                              {tIdx > 0 && <span aria-hidden="true">/</span>}
-                              <span>{tech}</span>
-                            </React.Fragment>
-                          ))}
+                          {project.techStack.length > 0 ? (
+                            <div
+                              className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-meta text-xs"
+                              style={{ color: tokens.muted }}
+                            >
+                              {project.techStack.map((tech, tIdx) => (
+                                <React.Fragment key={tech}>
+                                  {tIdx > 0 && <span aria-hidden="true">/</span>}
+                                  <span>{tech}</span>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          ) : (
+                            <span />
+                          )}
+
+                          {(liveUrl || repoUrl) && (
+                            <div className="flex items-center gap-3 text-xs font-semibold">
+                              {liveUrl && (
+                                <a
+                                  href={liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                                  style={{ color: tokens.accent }}
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                  Live
+                                </a>
+                              )}
+                              {repoUrl && (
+                                <a
+                                  href={repoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                                  style={{ color: tokens.text }}
+                                >
+                                  <Code2 className="h-3.5 w-3.5" />
+                                  {isGitHubUrl(repoUrl) ? 'GitHub' : 'Code'}
+                                </a>
+                              )}
+                            </div>
+                          )}
                         </div>
                       )}
                     </motion.article>

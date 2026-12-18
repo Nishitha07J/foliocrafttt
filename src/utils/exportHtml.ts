@@ -245,12 +245,35 @@ export function buildStandalonePortfolioHtml(
           );
           body.appendChild(stackWrap);
         }
+        const repoLabel = project.repoUrl && /github\.com/i.test(project.repoUrl) ? 'View on GitHub ↗' : 'View Source ↗';
         const actions = el('div', { style: { display: 'flex', gap: '10px', marginTop: '24px', paddingTop: '20px', borderTop: '1px solid var(--border)', flexWrap: 'wrap' } }, [
           project.liveUrl ? el('a', { className: 'btn btn-primary', href: project.liveUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Visit Live Project ↗') : null,
-          project.repoUrl ? el('a', { className: 'btn', href: project.repoUrl, target: '_blank', rel: 'noopener noreferrer' }, 'View Source ↗') : null
+          project.repoUrl ? el('a', { className: 'btn', href: project.repoUrl, target: '_blank', rel: 'noopener noreferrer' }, repoLabel) : null
         ]);
         if (actions.childNodes.length) body.appendChild(actions);
         backdrop.classList.add('open');
+      }
+
+      function renderProjectCardLinks(p) {
+        if (!p.liveUrl && !p.repoUrl) return null;
+        const repoText = p.repoUrl && /github\.com/i.test(p.repoUrl) ? 'GitHub ↗' : 'Source ↗';
+        return el('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', fontSize: '12px', fontWeight: 600 } }, [
+          p.liveUrl ? el('a', {
+            href: p.liveUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'accent',
+            style: { textDecoration: 'none' },
+            onClick: (e) => e.stopPropagation()
+          }, 'Live ↗') : null,
+          p.repoUrl ? el('a', {
+            href: p.repoUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            style: { color: 'var(--text)', textDecoration: 'none' },
+            onClick: (e) => e.stopPropagation()
+          }, repoText) : null
+        ]);
       }
 
       document.getElementById('projectModal').addEventListener('click', (e) => {
@@ -360,7 +383,10 @@ export function buildStandalonePortfolioHtml(
                   el('span', { className: 'accent' }, '↗')
                 ]),
                 el('p', { className: 'muted', style: { fontSize: '14px', margin: '10px 0 16px' } }, p.tagline || p.description),
-                el('div', { className: 'font-mono muted', style: { fontSize: '12px' } }, (p.techStack || []).join(' · '))
+                el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' } }, [
+                  el('div', { className: 'font-mono muted', style: { fontSize: '12px' } }, (p.techStack || []).join(' · ')),
+                  renderProjectCardLinks(p)
+                ])
               ])
             );
           });
@@ -434,7 +460,10 @@ export function buildStandalonePortfolioHtml(
                       el('div', { className: 'font-mono accent', style: { fontSize: '12px' } }, 'Project 0' + (idx + 1)),
                       el('h3', { style: { margin: '6px 0 8px', fontSize: '20px' } }, p.name),
                       el('p', { className: 'muted', style: { fontSize: '14px', margin: '0 0 16px' } }, p.tagline || p.description),
-                      el('div', { className: 'font-mono muted', style: { fontSize: '12px' } }, (p.techStack || []).join(' / '))
+                      el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' } }, [
+                        el('div', { className: 'font-mono muted', style: { fontSize: '12px' } }, (p.techStack || []).join(' / ')),
+                        renderProjectCardLinks(p)
+                      ])
                     ])
                   )
                 )
@@ -471,7 +500,10 @@ export function buildStandalonePortfolioHtml(
                       el('span', { className: 'accent', style: { fontSize: '13px', fontWeight: 600 } }, 'Inspect ↗')
                     ]),
                     el('p', { className: 'muted', style: { fontSize: '14px', margin: '8px 0' } }, p.tagline || p.description),
-                    el('div', { className: 'font-mono muted', style: { fontSize: '12px' } }, (p.techStack || []).join(' · '))
+                    el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' } }, [
+                      el('div', { className: 'font-mono muted', style: { fontSize: '12px' } }, (p.techStack || []).join(' · ')),
+                      renderProjectCardLinks(p)
+                    ])
                   ])
                 )
               ])

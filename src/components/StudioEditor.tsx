@@ -574,11 +574,12 @@ export const StudioEditor: React.FC<StudioEditorProps> = ({
                           className={inputCls}
                         />
                       </Field>
-                      <div className="grid grid-cols-2 gap-2">
-                        <Field label="Live URL">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <Field label="Live Link (Optional)">
                           <input
                             type="url"
                             value={proj.liveUrl}
+                            placeholder="https://your-project.com"
                             onChange={(e) => {
                               const next = [...resume.projects];
                               next[idx] = { ...proj, liveUrl: e.target.value };
@@ -587,10 +588,11 @@ export const StudioEditor: React.FC<StudioEditorProps> = ({
                             className={inputCls}
                           />
                         </Field>
-                        <Field label="Repo URL">
+                        <Field label="GitHub / Repo Link (Optional)">
                           <input
                             type="url"
                             value={proj.repoUrl}
+                            placeholder="https://github.com/user/repo"
                             onChange={(e) => {
                               const next = [...resume.projects];
                               next[idx] = { ...proj, repoUrl: e.target.value };

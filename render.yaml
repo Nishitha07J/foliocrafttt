@@ -1,13 +1,12 @@
 services:
   - type: web
-    name: foliocrafttt
-    runtime: node
+    name: foliocraft-python
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
-        value: production
+      - key: DATABASE_URL
+        sync: false
       - key: GEMINI_API_KEY
         sync: false

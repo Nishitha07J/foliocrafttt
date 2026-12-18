@@ -6,5 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
-.vscode/
-data/
+!backend_python/.env.example
+__pycache__/
+*.pyc
+venv/
+.venv/
